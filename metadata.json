@@ -1,0 +1,6 @@
+{
+  "name": "Anh's Corner",
+  "description": "Góc luyện đề HSG Tiếng Anh nhẹ, dễ dùng dành cho đội tuyển lớp cô Anh — hỗ trợ luyện nghe, làm bài trắc nghiệm 80 câu, tự lưu bài và ôn tập chi tiết.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

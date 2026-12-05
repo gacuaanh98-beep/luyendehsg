@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-cream: #FDF8F0;
+  --color-cream-card: #FFFDF9;
+  --color-sand: #F5EBDC;
+  --color-sand-border: #E6D5BE;
+  --color-ink: #2B2118;
+  --color-ink-muted: #6B5847;
+  --color-terracotta: #C85A32;
+  --color-terracotta-dark: #A94724;
+  --color-sun: #F2B705;
+  --color-sun-soft: #FEF3C7;
+  --color-leaf: #2E7D52;
+  --color-leaf-soft: #E9F6EE;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, .font-display {
+    font-family: var(--font-display);
+  }
+
+  button, a, input, select, textarea {
+    outline-color: var(--color-terracotta);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-terracotta);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Custom warm subtle scrollbars for desktop split panes */
+.warm-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.warm-scroll::-webkit-scrollbar-track {
+  background: #F5EBDC;
+}
+
+.warm-scroll::-webkit-scrollbar-thumb {
+  background: #D4BEA2;
+  border-radius: 9999px;
+}
+
+.warm-scroll::-webkit-scrollbar-thumb:hover {
+  background: #B89D7D;
+}

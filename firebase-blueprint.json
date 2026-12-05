@@ -1,0 +1,256 @@
+{
+  "entities": {
+    "Exam": {
+      "title": "Exam",
+      "description": "Public exam paper without answer keys or explanations. Visible to students only when published is true.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "durationMinutes": {
+          "type": "integer"
+        },
+        "totalQuestions": {
+          "type": "integer"
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "audioUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "hasOfficialAnswerKey": {
+          "type": "boolean"
+        },
+        "sections": {
+          "type": "array"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "subtitle",
+        "durationMinutes",
+        "totalQuestions",
+        "published",
+        "audioUrl",
+        "hasOfficialAnswerKey",
+        "sections",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExamSecret": {
+      "title": "ExamSecret",
+      "description": "Teacher-only answer keys, transcripts, explanations, vocabulary, grammar, and reading flow drafts.",
+      "type": "object",
+      "properties": {
+        "examId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "answerKey": {
+          "type": "object"
+        },
+        "reviewPublished": {
+          "type": "boolean"
+        },
+        "transcript": {
+          "type": "string",
+          "maxLength": 40000
+        },
+        "explanations": {
+          "type": "object"
+        },
+        "vocabulary": {
+          "type": "array"
+        },
+        "grammarPoints": {
+          "type": "array"
+        },
+        "readingFlows": {
+          "type": "array"
+        },
+        "flaggedQuestions": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "examId",
+        "answerKey",
+        "reviewPublished",
+        "transcript",
+        "explanations",
+        "vocabulary",
+        "grammarPoints",
+        "readingFlows",
+        "flaggedQuestions",
+        "updatedAt"
+      ]
+    },
+    "ExamSealed": {
+      "title": "ExamSealed",
+      "description": "AES-256-GCM server-encrypted payload containing answer keys and post-submit review content for stateless server-side grading.",
+      "type": "object",
+      "properties": {
+        "examId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "ciphertext": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 300000
+        },
+        "iv": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 64
+        },
+        "authTag": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["examId", "ciphertext", "iv", "authTag", "updatedAt"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Create-only student exam submission summary. Readable exclusively by the authenticated teacher admin.",
+      "type": "object",
+      "properties": {
+        "submissionCode": {
+          "type": "string",
+          "pattern": "^[A-Z0-9\\-]+$",
+          "minLength": 6,
+          "maxLength": 24
+        },
+        "examId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "examTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "studentClass": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "totalScore": {
+          "type": "integer"
+        },
+        "totalQuestions": {
+          "type": "integer"
+        },
+        "elapsedMinutes": {
+          "type": "integer"
+        },
+        "sectionScores": {
+          "type": "array"
+        },
+        "answers": {
+          "type": "object"
+        },
+        "wrongQuestions": {
+          "type": "array"
+        },
+        "resultString": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "appsScriptStatus": {
+          "type": "string",
+          "enum": ["sent", "failed", "pending"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "submissionCode",
+        "examId",
+        "examTitle",
+        "studentName",
+        "studentClass",
+        "totalScore",
+        "totalQuestions",
+        "elapsedMinutes",
+        "sectionScores",
+        "answers",
+        "wrongQuestions",
+        "resultString",
+        "appsScriptStatus",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/exams/{examId}": {
+      "schema": { "$ref": "#/entities/Exam" },
+      "description": "Published exam papers without answer keys or explanations."
+    },
+    "/exam_secrets/{examId}": {
+      "schema": { "$ref": "#/entities/ExamSecret" },
+      "description": "Teacher-only answer keys, explanations, transcripts, and review content."
+    },
+    "/exams_sealed/{examId}": {
+      "schema": { "$ref": "#/entities/ExamSealed" },
+      "description": "AES-256-GCM encrypted exam secrets readable by server for stateless grading."
+    },
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Create-only student exam submissions; readable only by teacher admin."
+    }
+  }
+}

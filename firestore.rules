@@ -1,0 +1,216 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global hardened helper primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'gacuaanh98@gmail.com';
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 2
+        && id.size() <= 64
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSubmissionId(id) {
+      return id is string
+        && id.size() >= 16
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidExam(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'subtitle', 'durationMinutes', 'totalQuestions',
+          'published', 'audioUrl', 'hasOfficialAnswerKey', 'sections',
+          'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'subtitle', 'durationMinutes', 'totalQuestions',
+          'published', 'audioUrl', 'hasOfficialAnswerKey', 'sections',
+          'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 160
+        && data.subtitle is string && data.subtitle.size() <= 240
+        && data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 180
+        && data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 120
+        && data.published is bool
+        && data.audioUrl is string && data.audioUrl.size() <= 1000
+        && data.hasOfficialAnswerKey is bool
+        && data.sections is list && data.sections.size() >= 1 && data.sections.size() <= 10
+        && data.sections[0] is map
+        && data.updatedBy is string && data.updatedBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExamSecret(data) {
+      return data.keys().hasAll([
+          'examId', 'answerKey', 'reviewPublished', 'transcript',
+          'explanations', 'vocabulary', 'grammarPoints', 'readingFlows',
+          'flaggedQuestions', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'examId', 'answerKey', 'reviewPublished', 'transcript',
+          'explanations', 'vocabulary', 'grammarPoints', 'readingFlows',
+          'flaggedQuestions', 'updatedAt'
+        ])
+        && isValidId(data.examId)
+        && data.answerKey is map
+        && data.reviewPublished is bool
+        && data.transcript is string && data.transcript.size() <= 40000
+        && data.explanations is map
+        && data.vocabulary is list && data.vocabulary.size() <= 100
+        && (data.vocabulary.size() == 0 || data.vocabulary[0] is map)
+        && data.grammarPoints is list && data.grammarPoints.size() <= 40
+        && (data.grammarPoints.size() == 0 || data.grammarPoints[0] is map)
+        && data.readingFlows is list && data.readingFlows.size() <= 20
+        && (data.readingFlows.size() == 0 || data.readingFlows[0] is map)
+        && data.flaggedQuestions is list && data.flaggedQuestions.size() <= 80
+        && (data.flaggedQuestions.size() == 0 || data.flaggedQuestions[0] is int)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExamSealed(data) {
+      return data.keys().hasAll(['examId', 'ciphertext', 'iv', 'authTag', 'updatedAt'])
+        && data.keys().hasOnly(['examId', 'ciphertext', 'iv', 'authTag', 'updatedAt'])
+        && isValidId(data.examId)
+        && data.ciphertext is string && data.ciphertext.size() >= 16 && data.ciphertext.size() <= 300000
+        && data.iv is string && data.iv.size() >= 12 && data.iv.size() <= 64
+        && data.authTag is string && data.authTag.size() >= 16 && data.authTag.size() <= 64
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSubmission(data) {
+      return data.keys().hasAll([
+          'submissionCode', 'examId', 'examTitle', 'studentName', 'studentClass',
+          'totalScore', 'totalQuestions', 'elapsedMinutes', 'sectionScores',
+          'answers', 'wrongQuestions', 'resultString', 'appsScriptStatus', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'submissionCode', 'examId', 'examTitle', 'studentName', 'studentClass',
+          'totalScore', 'totalQuestions', 'elapsedMinutes', 'sectionScores',
+          'answers', 'wrongQuestions', 'resultString', 'appsScriptStatus', 'createdAt'
+        ])
+        && data.submissionCode is string
+        && data.submissionCode.size() >= 6 && data.submissionCode.size() <= 24
+        && data.submissionCode.matches('^[A-Z0-9\\-]+$')
+        && isValidId(data.examId)
+        && data.examTitle is string && data.examTitle.size() >= 2 && data.examTitle.size() <= 160
+        && data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 80
+        && data.studentClass is string && data.studentClass.size() >= 1 && data.studentClass.size() <= 32
+        && data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 120
+        && data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 120
+        && data.elapsedMinutes is int && data.elapsedMinutes >= 0 && data.elapsedMinutes <= 300
+        && data.sectionScores is list && data.sectionScores.size() >= 1 && data.sectionScores.size() <= 10
+        && data.sectionScores[0] is map
+        && data.answers is map
+        && data.wrongQuestions is list && data.wrongQuestions.size() <= 120
+        && (data.wrongQuestions.size() == 0 || data.wrongQuestions[0] is int)
+        && data.resultString is string && data.resultString.size() <= 500
+        && data.appsScriptStatus is string && data.appsScriptStatus in ['sent', 'failed', 'pending']
+        && data.createdAt is timestamp;
+    }
+
+    // 1. Public Exam Papers (Zero answer keys stored here)
+    match /exams/{examId} {
+      allow get: if isValidId(examId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(examId)
+        && isValidExam(incoming())
+        && incoming().id == examId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(examId)
+        && isValidExam(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'subtitle', 'durationMinutes', 'totalQuestions',
+          'published', 'audioUrl', 'hasOfficialAnswerKey', 'sections',
+          'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(examId);
+    }
+
+    // 2. Teacher-Only Answer Keys & Review Content
+    match /exam_secrets/{examId} {
+      allow get: if isAdmin() && isValidId(examId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(examId)
+        && isValidExamSecret(incoming())
+        && incoming().examId == examId
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(examId)
+        && isValidExamSecret(incoming())
+        && incoming().examId == existing().examId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'answerKey', 'reviewPublished', 'transcript', 'explanations',
+          'vocabulary', 'grammarPoints', 'readingFlows', 'flaggedQuestions', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(examId);
+    }
+
+    // 3. Server-Sealed AES-256-GCM Answer Key Blobs (unreadable ciphertext without server key)
+    match /exams_sealed/{examId} {
+      allow get: if isValidId(examId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(examId)
+        && isValidExamSealed(incoming())
+        && incoming().examId == examId
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(examId)
+        && isValidExamSealed(incoming())
+        && incoming().examId == existing().examId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'ciphertext', 'iv', 'authTag', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(examId);
+    }
+
+    // 4. Student Submissions (Create-only for students; strictly private from peers; readable by admin)
+    match /submissions/{submissionId} {
+      allow get: if isAdmin() && isValidSubmissionId(submissionId);
+      allow list: if isAdmin();
+      allow create: if isValidSubmissionId(submissionId)
+        && isValidSubmission(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidSubmissionId(submissionId)
+        && isValidSubmission(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['appsScriptStatus']);
+      allow delete: if isAdmin() && isValidSubmissionId(submissionId);
+    }
+  }
+}
